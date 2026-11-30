@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zahir Barber · Ruleta Oficial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    // Configuración de Tailwind CSS con paleta negro carbón (#111111) y dorado (#D4AF37)
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            barber: {
+              bg: '#111111',
+              card: '#1b1b1e',
+              border: '#2d2d33',
+              gold: '#D4AF37',
+              goldLight: '#f3d06b',
+              goldDark: '#997714',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #111111;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #f3d06b 0%, #D4AF37 52%, #997714 100%);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #f5d87c 0%, #D4AF37 65%, #a88419 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .wheel-glow {
+      filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(212, 175, 55, 0.24));
+    }
+
+    @keyframes pointerBounce {
+      0% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-2px) rotate(-14deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+
+    .pointer-tick {
+      animation: pointerBounce 0.11s ease-out;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1b1b1e;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #383842;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center selection:bg-barber-gold selection:text-black">
+
+  <!-- Canvas de confetti en pantalla completa -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Contenedor principal optimizado para celular -->
+  <div class="w-full max-w-md min-h-screen flex flex-col justify-between bg-barber-bg border-x border-barber-border/70 shadow-2xl">
+
+    <!-- ENCABEZADO DE ZAHIR BARBER -->
+    <header class="sticky top-0 z-30 bg-barber-bg/95 backdrop-blur-md border-b border-barber-border px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-black shadow-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-xl tracking-wider uppercase leading-none gold-text">ZAHIR BARBER</h1>
+          <p class="text-[11px] text-zinc-400 font-medium tracking-wide mt-0.5">Promo Fiestas &amp; Retos · Barbero Único</p>
+        </div>
+      </div>
+
+      <!-- Botón de audio -->
+      <button id="btnSound" type="button" aria-label="Alternar sonido"
+        class="p-2.5 rounded-xl bg-barber-card border border-barber-border text-barber-gold hover:bg-zinc-800 active:scale-95 transition">
+        <svg id="iconSoundOn" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg id="iconSoundOff" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- NAVEGACIÓN ENTRE PESTAÑAS -->
+    <nav class="px-4 pt-3">
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-barber-card border border-barber-border">
+        <button id="tabBtnWheel" type="button"
+          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-barber-gold shadow">
+          <span>🎡</span> Ruleta
+        </button>
+        <button id="tabBtnHistory" type="button"
+          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200">
+          <span>📋</span> Historial <span id="badgeCount" class="text-[11px] px-1.5 py-0.2 rounded-full bg-zinc-800 text-zinc-300">0</span>
+        </button>
+        <button id="tabBtnConfig" type="button"
+          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200">
+          <span>⚙️</span> Config
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: RULETA                                                     -->
+    <!-- ===================================================================== -->
+    <main id="viewWheel" class="flex-1 flex flex-col px-4 py-3.5 gap-3.5">
+
+      <!-- Campo de identificación del cliente -->
+      <section class="bg-barber-card border border-barber-border rounded-2xl p-3.5 shadow-lg">
+        <label for="clientInput" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">
+          Nombre o Teléfono del Cliente
+        </label>
+        <div class="relative flex items-center">
+          <input id="clientInput" type="text" autocomplete="off" placeholder="Ej: Lucas Romero o 342-4889900"
+            class="w-full bg-zinc-950/90 border border-zinc-700 focus:border-barber-gold rounded-xl px-3.5 py-3 pr-10 text-sm text-white placeholder-zinc-500 focus:outline-none transition" />
+          <button id="btnClearInput" type="button" title="Limpiar"
+            class="hidden absolute right-2.5 p-1.5 text-zinc-400 hover:text-white rounded-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Banner de giro extra automático cuando toca "¡Girá Otra Vez!" -->
+        <div id="extraSpinBanner" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs text-emerald-300 font-semibold flex items-center gap-2">
+          <span>🔄</span>
+          <span>¡Giro extra habilitado! Este cliente puede volver a girar ahora mismo.</span>
+        </div>
+
+        <!-- Bloqueo automático si el cliente ya giró -->
+        <div id="duplicateAlert" class="hidden mt-3 p-3 rounded-xl bg-red-950/65 border border-red-500/40 text-xs text-red-200">
+          <div class="flex items-start gap-2">
+            <span class="text-base leading-none">⛔</span>
+            <div class="flex-1">
+              <p class="font-bold text-red-300">Este cliente ya utilizó su único giro</p>
+              <p id="duplicateDetails" class="mt-0.5 text-red-200/90 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ruleta interactiva -->
+      <section class="flex-1 flex flex-col items-center justify-center relative my-1">
+        <div id="wheelPointer" class="relative z-20 -mb-4 origin-top drop-shadow-[0_4px_10px_rgba(0,0,0,0.95)]">
+          <svg width="38" height="42" viewBox="0 0 38 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 41L3.5 11C1.8 7.7 4.2 3.5 8 3.5H30C33.8 3.5 36.2 7.7 34.5 11L19 41Z" fill="url(#goldPtr)" stroke="#111111" stroke-width="2.5"/>
+            <circle cx="19" cy="11" r="4" fill="#111111"/>
+            <defs>
+              <linearGradient id="goldPtr" x1="19" y1="3" x2="19" y2="41" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFF2B2"/>
+                <stop offset="0.5" stop-color="#D4AF37"/>
+                <stop offset="1" stop-color="#8C6A11"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div id="wheelContainer" class="w-full max-w-[335px] aspect-square relative flex items-center justify-center">
+          <canvas id="wheelCanvas" class="w-full h-full wheel-glow rounded-full"></canvas>
+          <div class="absolute w-14 h-14 rounded-full bg-barber-bg border-[3px] border-barber-gold shadow-xl flex items-center justify-center pointer-events-none">
+            <span class="font-display text-xs font-bold tracking-widest text-barber-gold">ZAHIR</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Botón de giro -->
+      <section class="pb-2">
+        <button id="btnSpin" type="button" disabled
+          class="w-full py-4 px-6 rounded-2xl font-display text-xl tracking-wider uppercase font-bold transition-all duration-200 shadow-lg
+                 disabled:bg-zinc-800 disabled:text-zinc-500 disabled:border disabled:border-zinc-700/70 disabled:cursor-not-allowed disabled:shadow-none
+                 enabled:gold-gradient enabled:text-black enabled:hover:brightness-105 enabled:active:scale-[0.98]">
+          INGRESÁ UN CLIENTE PARA GIRAR
+        </button>
+        <p class="text-center text-[11px] text-zinc-500 mt-2">
+          1 giro por cliente · Zahir Barber
+        </p>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: HISTORIAL                                                  -->
+    <!-- ===================================================================== -->
+    <main id="viewHistory" class="hidden flex-1 flex flex-col px-4 py-3.5 gap-3.5">
+      <div class="flex gap-2">
+        <div class="relative flex-1">
+          <input id="searchHistory" type="text" placeholder="Buscar por nombre, tel o premio..."
+            class="w-full bg-barber-card border border-barber-border focus:border-barber-gold rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-500 absolute left-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+        <button id="btnExportCsv" type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-barber-card border border-barber-border hover:border-barber-gold text-xs font-bold text-barber-gold flex items-center gap-1.5 active:scale-95 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          CSV
+        </button>
+      </div>
+
+      <!-- Filtro por estado -->
+      <div id="historyFilterGroup" class="grid grid-cols-4 gap-1.5">
+        <button type="button" data-filter="all"
+          class="filter-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-zinc-800 text-barber-gold border border-barber-gold/40 transition">
+          Todos
+        </button>
+        <button type="button" data-filter="Ganado"
+          class="filter-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-barber-card text-zinc-400 border border-barber-border hover:text-zinc-200 transition">
+          Ganados
+        </button>
+        <button type="button" data-filter="Canjeado"
+          class="filter-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-barber-card text-zinc-400 border border-barber-border hover:text-zinc-200 transition">
+          Canjeados
+        </button>
+        <button type="button" data-filter="No superó reto"
+          class="filter-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-barber-card text-zinc-400 border border-barber-border hover:text-zinc-200 transition">
+          Sin premio
+        </button>
+      </div>
+
+      <!-- Métricas rápidas -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-barber-card border border-barber-border rounded-xl p-2">
+          <p class="text-[11px] text-zinc-400">Participaron</p>
+          <p id="statTotal" class="font-display text-lg text-white">0</p>
+        </div>
+        <div class="bg-barber-card border border-barber-border rounded-xl p-2">
+          <p class="text-[11px] text-zinc-400">Ganados</p>
+          <p id="statWon" class="font-display text-lg text-barber-gold">0</p>
+        </div>
+        <div class="bg-barber-card border border-barber-border rounded-xl p-2">
+          <p class="text-[11px] text-zinc-400">Canjeados</p>
+          <p id="statRedeemed" class="font-display text-lg text-emerald-400">0</p>
+        </div>
+      </div>
+
+      <div id="historyList" class="flex-1 flex flex-col gap-2.5 overflow-y-auto pb-4"></div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: CONFIGURACIÓN (PROTEGIDA CON PIN)                          -->
+    <!-- ===================================================================== -->
+    <main id="viewConfig" class="hidden flex-1 flex flex-col px-4 py-3.5 overflow-y-auto">
+      <div id="configPinScreen" class="my-auto bg-barber-card border border-barber-border rounded-3xl p-6 text-center space-y-4 shadow-xl">
+        <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-barber-gold/40 mx-auto flex items-center justify-center text-barber-gold text-xl">
+          🔒
+        </div>
+        <div>
+          <h2 class="font-display text-xl uppercase tracking-wider text-white">Panel de Zahir</h2>
+          <p class="text-xs text-zinc-400 mt-1">Ingresá el PIN para editar casilleros o reiniciar el historial (PIN por defecto: <span class="text-barber-gold font-mono font-bold">1234</span>)</p>
+        </div>
+        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+          class="w-44 mx-auto block text-center tracking-[0.5em] text-xl font-bold bg-zinc-950 border border-zinc-700 focus:border-barber-gold rounded-xl py-2.5 text-white focus:outline-none" />
+        <p id="pinErrorMsg" class="hidden text-xs text-red-400 font-semibold">PIN incorrecto. Intentá de nuevo.</p>
+        <button id="btnVerifyPin" type="button"
+          class="w-full py-3.5 rounded-xl gold-gradient text-black font-bold text-sm uppercase tracking-wider active:scale-95 transition">
+          Desbloquear Configuración
+        </button>
+      </div>
+
+      <div id="configContentScreen" class="hidden space-y-4 pb-6">
+        <div class="flex items-center justify-between bg-barber-card border border-barber-border rounded-2xl p-3">
+          <div>
+            <h2 class="font-display text-base uppercase tracking-wider text-barber-gold">11 Casilleros Intercalados</h2>
+            <p class="text-[11px] text-zinc-400">Editá textos, reglas de reto o pesos</p>
+          </div>
+          <button id="btnLockConfig" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-300">
+            🔒 Bloquear
+          </button>
+        </div>
+
+        <div id="slicesEditorList" class="space-y-2.5"></div>
+
+        <button id="btnSaveSlicesConfig" type="button"
+          class="w-full py-3.5 rounded-2xl gold-gradient text-black font-display text-base uppercase tracking-wider font-bold shadow-lg active:scale-95 transition">
+          Guardar Cambios en la Ruleta
+        </button>
+
+        <div class="bg-barber-card border border-barber-border rounded-2xl p-3.5 space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-300">Cambiar PIN de seguridad</label>
+          <div class="flex gap-2">
+            <input id="newPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="Nuevo PIN (4 a 6 dígitos)"
+              class="flex-1 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-barber-gold" />
+            <button id="btnSavePin" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-barber-gold">
+              Actualizar
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-barber-card border border-barber-border rounded-2xl p-3.5 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Gestión de Temporada</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnResetDefaults" type="button"
+              class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition">
+              Restaurar 11 casilleros
+            </button>
+            <button id="btnClearHistory" type="button"
+              class="py-2.5 px-3 rounded-xl bg-red-950/70 hover:bg-red-900/80 border border-red-500/30 text-xs font-semibold text-red-200 transition">
+              Reiniciar historial
+            </button>
+          </div>
+          <p id="adminConfirmAction" class="hidden text-xs text-amber-300 bg-amber-950/60 border border-amber-500/30 rounded-xl p-2.5 text-center"></p>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL INTERACTIVO DE RESULTADOS Y RETOS                               -->
+  <!-- ===================================================================== -->
+  <div id="resultModal" class="fixed inset-0 z-40 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-barber-card border-2 border-barber-gold rounded-3xl p-5 shadow-2xl text-center relative overflow-hidden">
+      <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 bg-barber-gold/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-barber-gold/15 border border-barber-gold/40 text-barber-gold text-xs font-bold uppercase tracking-wider mb-2">
+        Cliente: <span id="modalClientName" class="underline">Cliente</span>
+      </span>
+
+      <h2 id="modalPrizeTitle" class="font-display text-2xl sm:text-3xl uppercase text-white tracking-wide leading-tight my-1.5">
+        ¡PREMIO!
+      </h2>
+
+      <p id="modalDescription" class="text-xs sm:text-sm text-zinc-300 leading-relaxed bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3.5 mt-2">
+      </p>
+
+      <!-- ZONA 1: PREMIO DIRECTO -->
+      <div id="zoneDirect" class="hidden mt-4">
+        <button id="btnSaveDirect" type="button"
+          class="w-full py-3.5 px-5 rounded-2xl gold-gradient text-black font-display text-lg uppercase tracking-wider font-bold shadow-lg active:scale-95 transition">
+          Guardar y Finalizar
+        </button>
+      </div>
+
+      <!-- ZONA 2: DUELO PIEDRA, PAPEL O TIJERA -->
+      <div id="zoneDuel" class="hidden mt-4 space-y-2.5">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-barber-gold">Duelo al mejor de 3 contra Zahir</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button id="btnDuelClientWon" type="button"
+            class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg active:scale-95 transition">
+            ✅ Ganó Cliente
+          </button>
+          <button id="btnDuelZahirWon" type="button"
+            class="w-full py-3.5 px-4 rounded-2xl bg-zinc-800 hover:bg-red-950/80 border border-red-500/40 text-red-200 font-bold text-sm active:scale-95 transition">
+            ❌ Ganó Zahir
+          </button>
+        </div>
+      </div>
+
+      <!-- ZONA 3: CRONÓMETRO OCULTO (10.00s y 12.24s con margen ±0.10s) -->
+      <div id="zoneStopwatch" class="hidden mt-4 space-y-3">
+        <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800">
+          <p id="swRuleBadge" class="text-[11px] uppercase tracking-wider text-barber-gold font-bold">Objetivo 10.00s · Margen ±0.10s</p>
+          <div id="swDisplay" class="font-mono text-4xl font-extrabold text-white tracking-wider my-2">0.00s</div>
+          <p id="swFeedback" class="text-xs text-zinc-400 min-h-[20px]">A los 3.00s se ocultan los dígitos. ¡Frenalo a ojo!</p>
+        </div>
+
+        <div id="swControlsStartStop">
+          <button id="btnSwAction" type="button"
+            class="w-full py-4 px-5 rounded-2xl gold-gradient text-black font-display text-lg uppercase tracking-wider font-bold shadow-lg active:scale-95 transition">
+            INICIAR
+          </button>
+        </div>
+
+        <div id="swControlsSave" class="hidden space-y-2">
+          <button id="btnSwSaveResult" type="button"
+            class="w-full py-3.5 px-5 rounded-2xl gold-gradient text-black font-display text-lg uppercase tracking-wider font-bold shadow-lg active:scale-95 transition">
+            Guardar Resultado
+          </button>
+        </div>
+      </div>
+
+      <!-- ZONA 4: GIRÁ OTRA VEZ -->
+      <div id="zoneRetry" class="hidden mt-4">
+        <button id="btnRetrySpin" type="button"
+          class="w-full py-4 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-display text-lg uppercase tracking-wider font-bold shadow-lg active:scale-95 transition">
+          🔄 ¡Tirar de nuevo!
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div id="toastText" class="px-4 py-2.5 rounded-full bg-zinc-900 border border-barber-gold/70 text-xs font-semibold text-white shadow-xl whitespace-nowrap">
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * ZAHIR BARBER - RULETA INTERACTIVA (11 CASILLEROS INTERCALADOS)
+     * =========================================================================
+     */
+
+    const STORAGE_KEYS = {
+      HISTORY: 'zahir_barber_ruleta_v4',
+      SLICES: 'zahir_barber_slices_v4',
+      PIN: 'zahir_barber_pin_v4',
+      SOUND: 'zahir_barber_sound_v4'
+    };
+
+    // Paleta contrastada para los 11 casilleros intercalados
+    const SLICE_PALETTE = [
+      { bg: '#6b1d2f', text: '#ffffff' }, // 1. Pico Dulce (Borgoña)
+      { bg: '#1e293b', text: '#f8fafc' }, // 2. Reto 10.00s: 50% OFF (Azul pizarra)
+      { bg: '#2c2c34', text: '#f3d06b' }, // 3. 5' Descarga Muscular (Pizarra dorado)
+      { bg: '#8c6a11', text: '#ffffff' }, // 4. Piedra, Papel o Tijera: 25% OFF (Bronce)
+      { bg: '#6b1d2f', text: '#ffffff' }, // 5. Pico Dulce (Borgoña)
+      { bg: '#25252b', text: '#ffffff' }, // 6. 2x1 con Amigo Nuevo (Carbón)
+      { bg: '#D4AF37', text: '#111111' }, // 7. Corte Gratis en Enero (Dorado)
+      { bg: '#383842', text: '#ffffff' }, // 8. 15% OFF Próximo Corte (Gris carbón)
+      { bg: '#6b1d2f', text: '#ffffff' }, // 9. Pico Dulce (Borgoña)
+      { bg: '#7f1d1d', text: '#fef2f2' }, // 10. Reto 12.24s: Corte Gratis (Carmesí)
+      { bg: '#14532d', text: '#ffffff' }  // 11. ¡Girá Otra Vez! (Verde esmeralda)
+    ];
+
+    // Exactamente 11 casilleros en orden intercalado (los 3 Pico Dulce en posiciones 1, 5 y 9)
+    const DEFAULT_SLICES = [
+      {
+        id: 's1',
+        label: 'Pico Dulce',
+        type: 'direct',
+        weight: 12,
+        targetSec: null,
+        toleranceSec: null,
+        description: '¡Te ganaste un Pico Dulce de regalo hoy mismo!',
+        bg: SLICE_PALETTE[0].bg,
+        text: SLICE_PALETTE[0].text
+      },
+      {
+        id: 's2',
+        label: 'Reto 10.00s: 50% OFF',
+        type: 'stopwatch',
+        weight: 11,
+        targetSec: 10.0,
+        toleranceSec: 0.10,
+        description: 'El contador se oculta a los 3.00s. Frená entre 9.90s y 10.10s (margen ±0.10s) para ganar 50% OFF.',
+        bg: SLICE_PALETTE[1].bg,
+        text: SLICE_PALETTE[1].text
+      },
+      {
+        id: 's3',
+        label: "5' Descarga Muscular",
+        type: 'direct',
+        weight: 14,
+        targetSec: null,
+        toleranceSec: null,
+        description: '5 minutos de masaje de descarga muscular con pistola masajeadora.',
+        bg: SLICE_PALETTE[2].bg,
+        text: SLICE_PALETTE[2].text
+      },
+      {
+        id: 's4',
+        label: 'Piedra, Papel o Tijera: 25% OFF',
+        type: 'duel',
+        weight: 14,
+        targetSec: null,
+        toleranceSec: null,
+        description: 'Duelo al mejor de 3 contra Zahir. Si ganás, te llevás 25% OFF en tu próximo corte.',
+        bg: SLICE_PALETTE[3].bg,
+        text: SLICE_PALETTE[3].text
+      },
+      {
+        id: 's5',
+        label: 'Pico Dulce',
+        type: 'direct',
+        weight: 12,
+        targetSec: null,
+        toleranceSec: null,
+        description: '¡Te ganaste un Pico Dulce de regalo hoy mismo!',
+        bg: SLICE_PALETTE[4].bg,
+        text: SLICE_PALETTE[4].text
+      },
+      {
+        id: 's6',
+        label: '2x1 con Amigo Nuevo',
+        type: 'direct',
+        weight: 9,
+        targetSec: null,
+        toleranceSec: null,
+        description: 'Viniendo con alguien que nunca se haya cortado con Zahir, pagan un solo corte entre los dos.',
+        bg: SLICE_PALETTE[5].bg,
+        text: SLICE_PALETTE[5].text
+      },
+      {
+        id: 's7',
+        label: 'Corte Gratis en Enero (hasta el 21/01)',
+        type: 'direct',
+        weight: 3,
+        targetSec: null,
+        toleranceSec: null,
+        description: '¡Premio especial! Corte gratis válido del 2 al 21 de enero.',
+        bg: SLICE_PALETTE[6].bg,
+        text: SLICE_PALETTE[6].text
+      },
+      {
+        id: 's8',
+        label: '15% OFF Próximo Corte',
+        type: 'direct',
+        weight: 10,
+        targetSec: null,
+        toleranceSec: null,
+        description: '15% de descuento para tu siguiente turno en Zahir Barber.',
+        bg: SLICE_PALETTE[7].bg,
+        text: SLICE_PALETTE[7].text
+      },
+      {
+        id: 's9',
+        label: 'Pico Dulce',
+        type: 'direct',
+        weight: 12,
+        targetSec: null,
+        toleranceSec: null,
+        description: '¡Te ganaste un Pico Dulce de regalo hoy mismo!',
+        bg: SLICE_PALETTE[8].bg,
+        text: SLICE_PALETTE[8].text
+      },
+      {
+        id: 's10',
+        label: 'Reto 12.24s: Corte Gratis',
+        type: 'stopwatch',
+        weight: 4,
+        targetSec: 12.24,
+        toleranceSec: 0.10,
+        description: 'El contador se oculta a los 3.00s. Frená en 12.24s (margen ±0.10s, de 12.14s a 12.34s) para ganar un Corte Gratis.',
+        bg: SLICE_PALETTE[9].bg,
+        text: SLICE_PALETTE[9].text
+      },
+      {
+        id: 's11',
+        label: '¡Girá Otra Vez!',
+        type: 'extra_spin',
+        weight: 9,
+        targetSec: null,
+        toleranceSec: null,
+        description: '¡No te consume el giro! Tenés habilitado otro giro inmediato ahora mismo.',
+        bg: SLICE_PALETTE[10].bg,
+        text: SLICE_PALETTE[10].text
+      }
+    ];
+
+    // Estado central de la aplicación
+    let state = {
+      slices: [],
+      history: [],
+      pin: '1234',
+      soundEnabled: true,
+      currentAngle: 0,
+      isSpinning: false,
+      hasExtraSpin: false,
+      activeResult: null,
+      historyFilter: 'all',
+      swOutcomeWon: false,
+      swFinalTime: 0,
+      pendingAdminConfirm: null
+    };
+
+    // Referencias DOM principales
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const wheelPointer = document.getElementById('wheelPointer');
+    const clientInput = document.getElementById('clientInput');
+    const btnClearInput = document.getElementById('btnClearInput');
+    const duplicateAlert = document.getElementById('duplicateAlert');
+    const duplicateDetails = document.getElementById('duplicateDetails');
+    const extraSpinBanner = document.getElementById('extraSpinBanner');
+    const btnSpin = document.getElementById('btnSpin');
+
+    // =========================================================================
+    // SONIDOS CON WEB AUDIO API
+    // =========================================================================
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTickSound() {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(210, audioCtx.currentTime + 0.032);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.032);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.035);
+      } catch (e) {}
+    }
+
+    function playWinFanfare() {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const startAt = audioCtx.currentTime + idx * 0.085;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.22, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.36);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    function playRetrySound() {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const notes = [440, 554.37, 659.25];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const startAt = audioCtx.currentTime + idx * 0.07;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.2, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function playLoseSound() {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const notes = [349.23, 293.66];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const startAt = audioCtx.currentTime + idx * 0.16;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.18, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // CONFETTI EN CANVAS AL GANAR
+    // =========================================================================
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ['#D4AF37', '#f3d06b', '#ffffff', '#10b981', '#e11d48'];
+      confettiPieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 120,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 10
+      }));
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+      function renderConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let activeCount = 0;
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.rot += p.vRot;
+          if (p.y < confettiCanvas.height + 30) {
+            activeCount++;
+            cCtx.save();
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate((p.rot * Math.PI) / 180);
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            cCtx.restore();
+          }
+        }
+        if (activeCount > 0) {
+          confettiAnimId = requestAnimationFrame(renderConfetti);
+        } else {
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+      renderConfetti();
+    }
+
+    // Toast no bloqueante
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2400);
+    }
+
+    // =========================================================================
+    // PERSISTENCIA EN LOCALSTORAGE Y VALIDACIÓN DE UN SOLO GIRO POR CLIENTE
+    // =========================================================================
+    function loadAppState() {
+      try {
+        const savedSlices = localStorage.getItem(STORAGE_KEYS.SLICES);
+        state.slices = savedSlices ? JSON.parse(savedSlices) : JSON.parse(JSON.stringify(DEFAULT_SLICES));
+        if (!Array.isArray(state.slices) || state.slices.length < 2) {
+          state.slices = JSON.parse(JSON.stringify(DEFAULT_SLICES));
+        }
+
+        const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        state.history = savedHistory ? JSON.parse(savedHistory) : [];
+
+        const savedPin = localStorage.getItem(STORAGE_KEYS.PIN);
+        if (savedPin) state.pin = savedPin;
+
+        const savedSound = localStorage.getItem(STORAGE_KEYS.SOUND);
+        if (savedSound !== null) state.soundEnabled = savedSound === 'true';
+      } catch (e) {
+        state.slices = JSON.parse(JSON.stringify(DEFAULT_SLICES));
+        state.history = [];
+      }
+      updateSoundIcons();
+      updateHistoryUI();
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+      } catch (e) {
+        showToast('No se pudo guardar en localStorage');
+      }
+    }
+
+    function saveSlices() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SLICES, JSON.stringify(state.slices));
+      } catch (e) {}
+    }
+
+    function normalizeClientKey(raw) {
+      return raw.trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function findExistingClient(rawName) {
+      const key = normalizeClientKey(rawName);
+      if (!key) return null;
+      return state.history.find(item => item.normalizedKey === key) || null;
+    }
+
+    function validateClientInput() {
+      const raw = clientInput.value;
+      const trimmed = raw.trim();
+      btnClearInput.classList.toggle('hidden', raw.length === 0);
+
+      if (!trimmed) {
+        duplicateAlert.classList.add('hidden');
+        extraSpinBanner.classList.add('hidden');
+        state.hasExtraSpin = false;
+        btnSpin.disabled = true;
+        btnSpin.textContent = 'INGRESÁ UN CLIENTE PARA GIRAR';
+        return;
+      }
+
+      const existing = findExistingClient(trimmed);
+      if (existing) {
+        duplicateAlert.classList.remove('hidden');
+        extraSpinBanner.classList.add('hidden');
+        duplicateDetails.textContent = `Participó el ${existing.dateStr} · Resultado: "${existing.prize}" (${existing.status}).`;
+        btnSpin.disabled = true;
+        btnSpin.textContent = 'CLIENTE YA PARTICIPÓ';
+      } else {
+        duplicateAlert.classList.add('hidden');
+        extraSpinBanner.classList.toggle('hidden', !state.hasExtraSpin);
+        btnSpin.disabled = state.isSpinning;
+        btnSpin.textContent = state.isSpinning
+          ? 'GIRANDO...'
+          : (state.hasExtraSpin ? '🔄 ¡GIRAR OTRA VEZ!' : '¡GIRAR RULETA!');
+      }
+    }
+
+    // =========================================================================
+    // DIBUJO DE LA RULETA EN CANVAS (11 CASILLEROS INTERCALADOS)
+    // =========================================================================
+    function resizeCanvas() {
+      const container = document.getElementById('wheelContainer');
+      const size = container.clientWidth || 310;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const container = document.getElementById('wheelContainer');
+      const size = container.clientWidth || 310;
+      const center = size / 2;
+      const radius = center - 8;
+      const count = state.slices.length;
+      if (count === 0) return;
+
+      const arc = (2 * Math.PI) / count;
+      ctx.clearRect(0, 0, size, size);
+
+      // Aro dorado exterior (#D4AF37)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(center, center, radius + 5, 0, 2 * Math.PI);
+      ctx.fillStyle = '#D4AF37';
+      ctx.fill();
+      ctx.restore();
+
+      for (let i = 0; i < count; i++) {
+        const slice = state.slices[i];
+        const startAngle = state.currentAngle + i * arc;
+        const endAngle = startAngle + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = slice.bg || SLICE_PALETTE[i % SLICE_PALETTE.length].bg;
+        ctx.fill();
+
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.48)';
+        ctx.stroke();
+
+        // Texto radial del casillero
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = slice.text || '#ffffff';
+
+        const fontSize = Math.max(8.5, Math.min(11, Math.floor(radius / 16)));
+        ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+        drawWrappedText(ctx, slice.label, radius - 13, 0, radius * 0.64, fontSize + 1.5);
+        ctx.restore();
+      }
+
+      // Pines dorados/oscuros en cada separación de casillero
+      for (let i = 0; i < count; i++) {
+        const angle = state.currentAngle + i * arc;
+        const px = center + Math.cos(angle) * (radius + 2);
+        const py = center + Math.sin(angle) * (radius + 2);
+        ctx.beginPath();
+        ctx.arc(px, py, 2.3, 0, 2 * Math.PI);
+        ctx.fillStyle = '#111111';
+        ctx.fill();
+      }
+    }
+
+    function drawWrappedText(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let lines = [];
+      let current = words[0] || '';
+
+      for (let i = 1; i < words.length; i++) {
+        const test = current + ' ' + words[i];
+        if (context.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          lines.push(current);
+          current = words[i];
+        }
+      }
+      lines.push(current);
+
+      if (lines.length > 2) {
+        lines = [lines[0], lines[1].slice(0, -1) + '…'];
+      }
+
+      const totalH = (lines.length - 1) * lineHeight;
+      lines.forEach((line, idx) => {
+        context.fillText(line, x, y - totalH / 2 + idx * lineHeight + 3.5);
+      });
+    }
+
+    // =========================================================================
+    // SELECCIÓN PONDERADA Y GIRO ANIMADO
+    // =========================================================================
+    function pickWeightedIndex() {
+      const totalWeight = state.slices.reduce((sum, s) => sum + (Number(s.weight) || 1), 0);
+      let roll = Math.random() * totalWeight;
+      for (let i = 0; i < state.slices.length; i++) {
+        roll -= (Number(state.slices[i].weight) || 1);
+        if (roll <= 0) return i;
+      }
+      return 0;
+    }
+
+    function spinWheel() {
+      const clientName = clientInput.value.trim();
+      if (!clientName || state.isSpinning) return;
+      if (findExistingClient(clientName)) return;
+
+      initAudio();
+      state.isSpinning = true;
+      btnSpin.disabled = true;
+      btnSpin.textContent = 'GIRANDO...';
+      clientInput.disabled = true;
+
+      const count = state.slices.length;
+      const arc = (2 * Math.PI) / count;
+      const targetIdx = pickWeightedIndex();
+
+      const pointerAngle = (3 * Math.PI) / 2;
+      const innerOffset = arc * (0.22 + Math.random() * 0.56);
+      const desiredMod = (pointerAngle - (targetIdx * arc + innerOffset)) % (2 * Math.PI);
+      const normDesired = desiredMod < 0 ? desiredMod + 2 * Math.PI : desiredMod;
+
+      const currMod = state.currentAngle % (2 * Math.PI);
+      const normCurr = currMod < 0 ? currMod + 2 * Math.PI : currMod;
+
+      let delta = normDesired - normCurr;
+      if (delta <= 0) delta += 2 * Math.PI;
+
+      const fullTurns = (6 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+      const totalRot = fullTurns + delta;
+
+      const startAngle = state.currentAngle;
+      const duration = 4800;
+      const startTime = performance.now();
+      let lastPinIdx = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 4.3);
+        state.currentAngle = startAngle + totalRot * easeOut;
+
+        const relAngle = (pointerAngle - state.currentAngle) % (2 * Math.PI);
+        const posAngle = relAngle < 0 ? relAngle + 2 * Math.PI : relAngle;
+        const currentSliceIdx = Math.floor(posAngle / arc) % count;
+
+        if (currentSliceIdx !== lastPinIdx) {
+          lastPinIdx = currentSliceIdx;
+          playTickSound();
+          wheelPointer.classList.remove('pointer-tick');
+          void wheelPointer.offsetWidth;
+          wheelPointer.classList.add('pointer-tick');
+        }
+
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          state.isSpinning = false;
+          clientInput.disabled = false;
+          handleWheelStop(clientName, state.slices[targetIdx]);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // MODALES DE RESULTADO, DUELO, CRONÓMETRO OCULTO Y REINTENTO
+    // =========================================================================
+    function handleWheelStop(clientName, slice) {
+      state.activeResult = { clientName, slice };
+      document.getElementById('modalClientName').textContent = clientName;
+      document.getElementById('modalPrizeTitle').textContent = slice.label;
+      document.getElementById('modalDescription').textContent = slice.description || '';
+
+      document.getElementById('zoneDirect').classList.add('hidden');
+      document.getElementById('zoneDuel').classList.add('hidden');
+      document.getElementById('zoneStopwatch').classList.add('hidden');
+      document.getElementById('zoneRetry').classList.add('hidden');
+
+      if (slice.type === 'extra_spin' || slice.type === 'retry') {
+        playRetrySound();
+        document.getElementById('zoneRetry').classList.remove('hidden');
+      } else if (slice.type === 'duel') {
+        playRetrySound();
+        document.getElementById('zoneDuel').classList.remove('hidden');
+      } else if (slice.type === 'stopwatch') {
+        playRetrySound();
+        const target = Number(slice.targetSec) || 10.0;
+        const tol = Number(slice.toleranceSec) || 0.10;
+        const minOk = (target - tol).toFixed(2);
+        const maxOk = (target + tol).toFixed(2);
+        document.getElementById('swRuleBadge').textContent =
+          `Objetivo ${target.toFixed(2)}s · Margen ±${tol.toFixed(2)}s (${minOk}s – ${maxOk}s)`;
+        resetStopwatchUI(target, tol);
+        document.getElementById('zoneStopwatch').classList.remove('hidden');
+      } else {
+        playWinFanfare();
+        launchConfetti();
+        document.getElementById('zoneDirect').classList.remove('hidden');
+      }
+
+      document.getElementById('resultModal').classList.remove('hidden');
+    }
+
+    function recordAndCloseModal(statusLabel, extraDetail = '') {
+      if (!state.activeResult) return;
+      const { clientName, slice } = state.activeResult;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' }) +
+                      ' ' + now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+
+      state.history.unshift({
+        id: 'h_' + Date.now(),
+        clientName,
+        normalizedKey: normalizeClientKey(clientName),
+        prize: extraDetail ? `${slice.label} (${extraDetail})` : slice.label,
+        dateStr,
+        status: statusLabel
+      });
+
+      saveHistory();
+      updateHistoryUI();
+
+      state.activeResult = null;
+      state.hasExtraSpin = false;
+      clientInput.value = '';
+      validateClientInput();
+      document.getElementById('resultModal').classList.add('hidden');
+      showToast('✅ Registrado en el historial');
+    }
+
+    // Premio directo
+    document.getElementById('btnSaveDirect').addEventListener('click', () => {
+      recordAndCloseModal('Ganado');
+    });
+
+    // Duelo Piedra, Papel o Tijera
+    document.getElementById('btnDuelClientWon').addEventListener('click', () => {
+      playWinFanfare();
+      launchConfetti();
+      recordAndCloseModal('Ganado', 'Ganó cliente');
+    });
+
+    document.getElementById('btnDuelZahirWon').addEventListener('click', () => {
+      playLoseSound();
+      recordAndCloseModal('No superó reto', 'Ganó Zahir');
+    });
+
+    // Cronómetro oculto (10.00s y 12.24s con margen ±0.10s)
+    let swTimer = null;
+    let swRunning = false;
+    let swStart = 0;
+    let swCurrentTarget = 10.0;
+    let swCurrentTol = 0.10;
+
+    function resetStopwatchUI(targetSec = 10.0, toleranceSec = 0.10) {
+      clearInterval(swTimer);
+      swRunning = false;
+      swCurrentTarget = targetSec;
+      swCurrentTol = toleranceSec;
+      state.swOutcomeWon = false;
+      state.swFinalTime = 0;
+
+      const disp = document.getElementById('swDisplay');
+      disp.textContent = '0.00s';
+      disp.className = 'font-mono text-4xl font-extrabold text-white tracking-wider my-2';
+      document.getElementById('swFeedback').textContent = 'A los 3.00s se ocultan los dígitos. ¡Frenalo a ojo!';
+      document.getElementById('swFeedback').className = 'text-xs text-zinc-400 min-h-[20px]';
+      document.getElementById('btnSwAction').textContent = 'INICIAR';
+      document.getElementById('swControlsStartStop').classList.remove('hidden');
+      document.getElementById('swControlsSave').classList.add('hidden');
+    }
+
+    document.getElementById('btnSwAction').addEventListener('click', () => {
+      const disp = document.getElementById('swDisplay');
+      const fb = document.getElementById('swFeedback');
+
+      if (!swRunning) {
+        swRunning = true;
+        swStart = performance.now();
+        document.getElementById('btnSwAction').textContent = 'FRENAR';
+        fb.textContent = 'Corriendo... a los 3.00s desaparece el número.';
+
+        swTimer = setInterval(() => {
+          const secs = (performance.now() - swStart) / 1000;
+          if (secs < 3.0) {
+            disp.textContent = secs.toFixed(2) + 's';
+          } else {
+            disp.textContent = '??.??s';
+            disp.className = 'font-mono text-4xl font-extrabold text-barber-gold tracking-wider my-2';
+            fb.textContent = `🙈 Oculto... apuntá a ${swCurrentTarget.toFixed(2)}s`;
+          }
+        }, 25);
+      } else {
+        clearInterval(swTimer);
+        swRunning = false;
+        const exactSecs = (performance.now() - swStart) / 1000;
+        state.swFinalTime = exactSecs;
+        disp.textContent = exactSecs.toFixed(2) + 's';
+
+        const diff = Math.abs(exactSecs - swCurrentTarget);
+        if (diff <= swCurrentTol + 0.0001) {
+          state.swOutcomeWon = true;
+          disp.className = 'font-mono text-4xl font-extrabold text-emerald-400 tracking-wider my-2';
+          fb.textContent = `🔥 ¡DENTRO DEL MARGEN! (${exactSecs.toFixed(2)}s · dif ${diff.toFixed(2)}s) — ¡GANÓ!`;
+          fb.className = 'text-xs font-bold text-emerald-400 min-h-[20px]';
+          playWinFanfare();
+          launchConfetti();
+        } else {
+          state.swOutcomeWon = false;
+          disp.className = 'font-mono text-4xl font-extrabold text-red-400 tracking-wider my-2';
+          fb.textContent = `😅 Marcó ${exactSecs.toFixed(2)}s (dif ${diff.toFixed(2)}s, buscaba ${swCurrentTarget.toFixed(2)}s).`;
+          fb.className = 'text-xs font-semibold text-red-300 min-h-[20px]';
+          playLoseSound();
+        }
+
+        document.getElementById('swControlsStartStop').classList.add('hidden');
+        document.getElementById('swControlsSave').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnSwSaveResult').addEventListener('click', () => {
+      const tag = `${state.swFinalTime.toFixed(2)}s`;
+      if (state.swOutcomeWon) {
+        recordAndCloseModal('Ganado', `Frenó en ${tag}`);
+      } else {
+        recordAndCloseModal('No superó reto', `Frenó en ${tag}`);
+      }
+    });
+
+    // "¡Girá Otra Vez!": NO guarda bloqueo en localStorage y habilita un giro extra inmediato
+    document.getElementById('btnRetrySpin').addEventListener('click', () => {
+      state.activeResult = null;
+      state.hasExtraSpin = true;
+      document.getElementById('resultModal').classList.add('hidden');
+      validateClientInput();
+      showToast('🔄 ¡Giro extra listo! Tocá GIRAR');
+    });
+
+    // =========================================================================
+    // HISTORIAL, FILTROS, CANJE Y EXPORTACIÓN CSV
+    // =========================================================================
+    function updateHistoryUI() {
+      const listEl = document.getElementById('historyList');
+      const query = normalizeClientKey(document.getElementById('searchHistory').value || '');
+
+      const total = state.history.length;
+      const wonCount = state.history.filter(h => h.status === 'Ganado').length;
+      const redeemedCount = state.history.filter(h => h.status === 'Canjeado').length;
+
+      document.getElementById('badgeCount').textContent = total;
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statWon').textContent = wonCount;
+      document.getElementById('statRedeemed').textContent = redeemedCount;
+
+      const filtered = state.history.filter(item => {
+        const matchesQuery = item.normalizedKey.includes(query) || item.prize.toLowerCase().includes(query);
+        const matchesFilter = state.historyFilter === 'all' || item.status === state.historyFilter;
+        return matchesQuery && matchesFilter;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 bg-barber-card/60 border border-dashed border-barber-border rounded-2xl">
+            <p class="text-sm text-zinc-400 font-semibold">${total === 0 ? 'Todavía no hay giros registrados' : 'No hay registros con este filtro'}</p>
+            <p class="text-xs text-zinc-500 mt-1">Cada cliente que participe quedará guardado acá.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isRedeemed = item.status === 'Canjeado';
+        const isLost = item.status === 'No superó reto';
+
+        const badgeStyle = isRedeemed
+          ? 'bg-emerald-950/90 text-emerald-400 border border-emerald-500/35'
+          : isLost
+            ? 'bg-red-950/85 text-red-300 border border-red-500/35'
+            : 'bg-amber-950/80 text-barber-gold border border-barber-gold/35';
+
+        const badgeText = isRedeemed ? '✅ Canjeado' : isLost ? '❌ No superó reto' : '🏆 Ganado';
+
+        return `
+          <div class="bg-barber-card border border-barber-border rounded-2xl p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-bold text-sm text-white">${escapeHtml(item.clientName)}</p>
+                <p class="text-xs font-semibold text-barber-gold mt-0.5">${escapeHtml(item.prize)}</p>
+                <p class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(item.dateStr)}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${badgeStyle}">
+                ${badgeText}
+              </span>
+            </div>
+
+            ${!isLost ? `
+            <div class="flex items-center justify-end pt-2 border-t border-zinc-800/80">
+              <button type="button" onclick="toggleHistoryStatus('${item.id}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${isRedeemed ? 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700' : 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-600/30'}">
+                ${isRedeemed ? 'Marcar como Ganado' : 'Marcar como Canjeado'}
+              </button>
+            </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.toggleHistoryStatus = function(id) {
+      const idx = state.history.findIndex(h => h.id === id);
+      if (idx === -1) return;
+      state.history[idx].status = state.history[idx].status === 'Ganado' ? 'Canjeado' : 'Ganado';
+      saveHistory();
+      updateHistoryUI();
+      validateClientInput();
+      showToast('Estado actualizado');
+    };
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.historyFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          const active = b.dataset.filter === state.historyFilter;
+          b.className = active
+            ? 'filter-btn py-2 px-2 rounded-xl text-[11px] font-bold bg-zinc-800 text-barber-gold border border-barber-gold/40 transition'
+            : 'filter-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-barber-card text-zinc-400 border border-barber-border hover:text-zinc-200 transition';
+        });
+        updateHistoryUI();
+      });
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (state.history.length === 0) {
+        showToast('No hay registros para exportar');
+        return;
+      }
+      const headers = ['Cliente', 'Premio o Reto', 'Fecha y Hora', 'Estado'];
+      const rows = state.history.map(h => [
+        `"${h.clientName.replace(/"/g, '""')}"`,
+        `"${h.prize.replace(/"/g, '""')}"`,
+        `"${h.dateStr}"`,
+        `"${h.status}"`
+      ]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `zahir-barber-ruleta-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('📥 CSV exportado');
+    });
+
+    // =========================================================================
+    // CONFIGURACIÓN PROTEGIDA CON PIN (1234)
+    // =========================================================================
+    let tempSlices = [];
+
+    function verifyPin() {
+      const input = document.getElementById('adminPinInput');
+      const err = document.getElementById('pinErrorMsg');
+      if (input.value === state.pin) {
+        err.classList.add('hidden');
+        input.value = '';
+        document.getElementById('configPinScreen').classList.add('hidden');
+        document.getElementById('configContentScreen').classList.remove('hidden');
+        tempSlices = JSON.parse(JSON.stringify(state.slices));
+        renderSlicesEditor();
+      } else {
+        err.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    document.getElementById('btnVerifyPin').addEventListener('click', verifyPin);
+    document.getElementById('adminPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPin();
+    });
+
+    document.getElementById('btnLockConfig').addEventListener('click', () => {
+      document.getElementById('configContentScreen').classList.add('hidden');
+      document.getElementById('configPinScreen').classList.remove('hidden');
+    });
+
+    function renderSlicesEditor() {
+      const container = document.getElementById('slicesEditorList');
+      container.innerHTML = tempSlices.map((s, idx) => `
+        <div class="bg-barber-card border border-barber-border rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-barber-gold">#${idx + 1}</span>
+            <input type="text" value="${escapeHtml(s.label)}" onchange="updateTempSlice(${idx}, 'label', this.value)"
+              class="flex-1 bg-zinc-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-barber-gold" />
+          </div>
+          <input type="text" value="${escapeHtml(s.description || '')}" onchange="updateTempSlice(${idx}, 'description', this.value)"
+            placeholder="Descripción del premio o reto"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-[11px] text-zinc-300 focus:outline-none focus:border-barber-gold" />
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <select onchange="updateTempSlice(${idx}, 'type', this.value)"
+              class="bg-zinc-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none">
+              <option value="direct" ${s.type === 'direct' ? 'selected' : ''}>Premio directo</option>
+              <option value="duel" ${s.type === 'duel' ? 'selected' : ''}>Piedra, Papel o Tijera</option>
+              <option value="stopwatch" ${s.type === 'stopwatch' ? 'selected' : ''}>Cronómetro oculto</option>
+              <option value="extra_spin" ${(s.type === 'extra_spin' || s.type === 'retry') ? 'selected' : ''}>¡Girá Otra Vez!</option>
+            </select>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-zinc-400">Peso:</span>
+              <input type="number" min="1" max="100" value="${s.weight}" onchange="updateTempSlice(${idx}, 'weight', this.value)"
+                class="w-16 bg-zinc-950 border border-zinc-700 rounded-xl px-2 py-1 text-xs text-center font-bold text-barber-gold" />
+            </div>
+          </div>
+          ${s.type === 'stopwatch' ? `
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1">
+              <span class="text-[11px] text-zinc-400">Meta (s):</span>
+              <input type="number" step="0.01" min="1" max="60" value="${s.targetSec ?? 10.0}" onchange="updateTempSlice(${idx}, 'targetSec', this.value)"
+                class="w-16 bg-transparent text-right text-xs font-mono font-bold text-barber-gold focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-1">
+              <span class="text-[11px] text-zinc-400">Margen ±:</span>
+              <input type="number" step="0.01" min="0.01" max="2" value="${s.toleranceSec ?? 0.10}" onchange="updateTempSlice(${idx}, 'toleranceSec', this.value)"
+                class="w-16 bg-transparent text-right text-xs font-mono font-bold text-emerald-400 focus:outline-none" />
+            </div>
+          </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    window.updateTempSlice = function(idx, field, val) {
+      if (field === 'weight') {
+        tempSlices[idx].weight = Math.max(1, parseInt(val, 10) || 1);
+      } else if (field === 'targetSec') {
+        tempSlices[idx].targetSec = Math.max(0.5, parseFloat(val) || 10.0);
+      } else if (field === 'toleranceSec') {
+        tempSlices[idx].toleranceSec = Math.max(0.01, parseFloat(val) || 0.10);
+      } else if (field === 'type') {
+        tempSlices[idx].type = val;
+        if (val === 'stopwatch' && !tempSlices[idx].targetSec) {
+          tempSlices[idx].targetSec = 10.0;
+          tempSlices[idx].toleranceSec = 0.10;
+        }
+        renderSlicesEditor();
+      } else {
+        tempSlices[idx][field] = val.trim();
+      }
+    };
+
+    document.getElementById('btnSaveSlicesConfig').addEventListener('click', () => {
+      state.slices = JSON.parse(JSON.stringify(tempSlices));
+      saveSlices();
+      drawWheel();
+      showToast('✅ Ruleta actualizada');
+    });
+
+    document.getElementById('btnSavePin').addEventListener('click', () => {
+      const np = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{4,6}$/.test(np)) {
+        showToast('Ingresá un PIN de 4 a 6 números');
+        return;
+      }
+      state.pin = np;
+      localStorage.setItem(STORAGE_KEYS.PIN, np);
+      document.getElementById('newPinInput').value = '';
+      showToast('🔒 PIN actualizado');
+    });
+
+    const confirmBox = document.getElementById('adminConfirmAction');
+
+    document.getElementById('btnResetDefaults').addEventListener('click', () => {
+      if (state.pendingAdminConfirm === 'defaults') {
+        tempSlices = JSON.parse(JSON.stringify(DEFAULT_SLICES));
+        state.slices = JSON.parse(JSON.stringify(DEFAULT_SLICES));
+        saveSlices();
+        drawWheel();
+        renderSlicesEditor();
+        confirmBox.classList.add('hidden');
+        state.pendingAdminConfirm = null;
+        showToast('✅ 11 casilleros restaurados');
+      } else {
+        state.pendingAdminConfirm = 'defaults';
+        confirmBox.textContent = 'Tocá "Restaurar 11 casilleros" otra vez para confirmar.';
+        confirmBox.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnClearHistory').addEventListener('click', () => {
+      if (state.pendingAdminConfirm === 'history') {
+        state.history = [];
+        saveHistory();
+        updateHistoryUI();
+        validateClientInput();
+        confirmBox.classList.add('hidden');
+        state.pendingAdminConfirm = null;
+        showToast('🗑️ Historial reiniciado');
+      } else {
+        state.pendingAdminConfirm = 'history';
+        confirmBox.textContent = '⚠️ Tocá "Reiniciar historial" de nuevo para borrar todos los registros.';
+        confirmBox.classList.remove('hidden');
+      }
+    });
+
+    // =========================================================================
+    // NAVEGACIÓN Y EVENTOS INICIALES
+    // =========================================================================
+    const tabs = [
+      { btn: document.getElementById('tabBtnWheel'), view: document.getElementById('viewWheel') },
+      { btn: document.getElementById('tabBtnHistory'), view: document.getElementById('viewHistory') },
+      { btn: document.getElementById('tabBtnConfig'), view: document.getElementById('viewConfig') }
+    ];
+
+    function switchTab(activeIdx) {
+      tabs.forEach((t, idx) => {
+        const isActive = idx === activeIdx;
+        t.view.classList.toggle('hidden', !isActive);
+        t.btn.className = isActive
+          ? 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-zinc-800 text-barber-gold shadow'
+          : 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200';
+      });
+      if (activeIdx === 0) resizeCanvas();
+      if (activeIdx === 1) updateHistoryUI();
+    }
+
+    tabs[0].btn.addEventListener('click', () => switchTab(0));
+    tabs[1].btn.addEventListener('click', () => switchTab(1));
+    tabs[2].btn.addEventListener('click', () => switchTab(2));
+
+    clientInput.addEventListener('input', () => {
+      state.hasExtraSpin = false;
+      validateClientInput();
+    });
+
+    btnClearInput.addEventListener('click', () => {
+      clientInput.value = '';
+      state.hasExtraSpin = false;
+      validateClientInput();
+      clientInput.focus();
+    });
+
+    btnSpin.addEventListener('click', spinWheel);
+    document.getElementById('searchHistory').addEventListener('input', updateHistoryUI);
+
+    function updateSoundIcons() {
+      document.getElementById('iconSoundOn').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', state.soundEnabled);
+    }
+
+    document.getElementById('btnSound').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.SOUND, String(state.soundEnabled));
+      updateSoundIcons();
+      if (state.soundEnabled) playTickSound();
+      showToast(state.soundEnabled ? '🔊 Sonido activado' : '🔇 Sonido silenciado');
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      loadAppState();
+      resizeCanvas();
+      validateClientInput();
+    });
+  </script>
+</body>
+</html>
